@@ -10,7 +10,7 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'API is running' });
 });
-
+app.use('/api/auth', require('./routes/auth.routes'));
 // These two must stay at the bottom, after all routes
 app.use(notFound);
 app.use(errorHandler);
