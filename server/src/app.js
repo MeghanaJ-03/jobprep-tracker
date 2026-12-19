@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -9,5 +10,9 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'API is running' });
 });
+
+// These two must stay at the bottom, after all routes
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
