@@ -13,6 +13,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/jobs', require('./routes/job.routes'));
+app.use('/api/skills', require('./routes/skill.routes'));
 
 // These two must stay at the bottom, after all routes
 app.use(notFound);

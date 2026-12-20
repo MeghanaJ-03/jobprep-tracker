@@ -34,6 +34,42 @@ not the password I typed. The API response contained no password field either.
 **Outcome:** I understood why the login code must use .select('+password'),
 and I kept the correct version of the explanation in my own notes.
 
-## Entry 2: (not done yet)
+## Entry 2: Why study tasks are embedded in the Job model
 
-## Entry 3: (not done yet)
+**Task:** Asked Code0 why studyTasks is embedded in the Job document instead of being a separate collection, and what the trade-offs are. I told it not to change any files.
+
+**How it helped:** It gave a clear comparison table of embedding versus a
+separate collection (single query and atomic writes versus the 16 MB limit and harder cross-job searching), and correctly concluded that embedding fits because each job has only a few tasks that belong to it.
+
+**What I verified:** I compared its answer with the actual code and data.
+- It said embedding avoids "extra _id overhead per task". That is not true
+  here: Mongoose gives each embedded task its own _id, and my task endpoints
+  will use that _id to find a task.
+- It said updating one task rewrites the whole job document. That is
+  overstated, because MongoDB can update a single array element in place.
+- I confirmed in Thunder Client that a job returned by the API contains a
+  studyTasks array inside the job document.
+
+**Outcome:** I kept the embedded design. I noted that the "reusable study
+topics" idea on my stretch list would need a different design, because shared tasks are a case for a separate collection.
+
+## Entry 3: Reviewing the skill-gap function
+
+**Task:** Asked Code0 to review skillGap.service.js for edge cases and bugs,
+without changing files.
+
+**How it helped:** It found several robustness problems I hadn't considered:
+null input crashes computeSkillGap, a skill without a name becomes the text
+"undefined", and the study-topic dedup doesn't recognise a manual task like
+"React" as covering "Learn react".
+
+**What I verified:** I reproduced each claim with node -e commands before
+changing anything. The null crash and the "undefined" mismatch were real, but
+neither can happen today because Mongoose always returns arrays and the models
+require names. I disagreed that the dedup issue was "the real bug": generating
+tasks twice already produced no duplicates; the gap only affects manually named
+tasks, so I treated it as a design choice.
+
+**Outcome:** I hardened both functions to ignore bad input, made a task named
+exactly like the skill count as covering it, and re-ran the original check
+(still 2 of 3 = 67%) to confirm nothing regressed.

@@ -1,6 +1,7 @@
 const express = require('express');
 const { body, param } = require('express-validator');
 const controller = require('../controllers/job.controller');
+const studyTaskController = require('../controllers/studyTask.controller');
 const { protect } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const Job = require('../models/Job');
@@ -72,5 +73,31 @@ router.patch(
   validate,
   controller.updateJobStatus
 );
+
+const taskIdRule = param('taskId').isMongoId().withMessage('Invalid task ID');
+
+const taskLinkRule = body('resourceLink')
+  .optional({ values: 'falsy' }).trim()
+  .isURL({ require_protocol: true })
+  .withMessage('Resource link must be a valid URL starting with http:// or https://');
+
+const taskCreateRules = [
+  body('topic').trim().notEmpty().withMessage('Topic is required')
+    .isLength({ max: 100 }).withMessage('Topic must be at most 100 characters'),
+  taskLinkRule,
+];
+
+const taskUpdateRules = [
+  body('topic').optional().trim().notEmpty().withMessage('Topic cannot be empty')
+    .isLength({ max: 100 }).withMessage('Topic must be at most 100 characters'),
+  body('done').optional().isBoolean().withMessage('Done must be true or false'),
+  taskLinkRule,
+];
+
+router.get('/:id/skill-gap', idRule, validate, studyTaskController.getSkillGap);
+router.post('/:id/generate-tasks', idRule, validate, studyTaskController.generateTasks);
+router.post('/:id/tasks', idRule, taskCreateRules, validate, studyTaskController.addTask);
+router.patch('/:id/tasks/:taskId', idRule, taskIdRule, taskUpdateRules, validate, studyTaskController.updateTask);
+router.delete('/:id/tasks/:taskId', idRule, taskIdRule, validate, studyTaskController.deleteTask);
 
 module.exports = router;
